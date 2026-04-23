@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Patient Prescreening & Fitness Evaluation App</title>
+  <style>
+    :root {
+      --bg: #eef4fb;
+      --card: #ffffff;
+      --card2: #f8fbff;
+      --text: #142033;
+      --muted: #5f6f86;
+      --accent: #2563eb;
+      --accent-dark: #1d4ed8;
+      --accent2: #0f766e;
+      --warn: #b45309;
+      --danger: #b91c1c;
+      --ok: #166534;
+      --border: #d9e5f3;
+      --shadow: 0 14px 34px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(37, 99, 235, 0.10), transparent 20%),
+        radial-gradient(circle at top left, rgba(15, 118, 110, 0.08), transparent 18%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1d4ed8, #0f766e 70%);
+      color: white;
+      padding: 34px 20px;
+      box-shadow: 0 12px 30px rgba(29, 78, 216, 0.18);
+    }
+
+    header h1 {
+      margin: 0 0 10px;
+      font-size: 2.15rem;
+      letter-spacing: 0.2px;
+    }
+
+    header p {
+      margin: 0;
+      max-width: 1040px;
+      font-size: 1rem;
+      opacity: 0.97;
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .hero-badge {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .container {
+      max-width: 1260px;
+      margin: 24px auto 42px;
+      padding: 0 16px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, var(--card), var(--card2));
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::after {
+      content: "";
+      position: absolute;
+      inset: auto -30px -30px auto;
+      width: 110px;
+      height: 110px;
+      background: radial-gradient(circle, rgba(37, 99, 235, 0.08), transparent 70%);
+      pointer-events: none;
+    }
+
+    h2, h3 {
+      margin-top: 0;
+    }
+
+    h2 {
+      font-size: 1.22rem;
+      border-bottom: 2px solid #e9f0f8;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+
+    h3 {
+      font-size: 1rem;
+      margin-bottom: 8px;
+      color: var(--accent-dark);
+    }
+
+    .section-lead {
+      margin-top: -4px;
+      color: var(--muted);
+      font-size: 0.93rem;
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      margin: 10px 0 5px;
+      color: #1e293b;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #c7d5e5;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      background: white;
+      color: var(--text);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 4px rgba(96, 165, 250, 0.18);
+    }
+
+    textarea { min-height: 100px; resize: vertical; }
+
+    .inline-options {
+      display: grid;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .inline-options label,
+    .checklist label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-weight: 500;
+      margin: 0;
+      padding: 9px 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.65);
+    }
+
+    .inline-options label:hover,
+    .checklist label:hover {
+      background: #eef6ff;
+    }
+
+    .inline-options input,
+    .checklist input {
+      width: auto;
+      margin-top: 3px;
+      transform: scale(1.05);
+    }
+
+    .checklist {
+      display: grid;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .button-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    .primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: white;
+      box-shadow: 0 10px 20px rgba(37, 99, 235, 0.2);
+    }
+
+    .secondary {
+      background: #e2e8f0;
+      color: #111827;
+    }
+
+    .result {
+      border-left: 6px solid var(--accent);
+      padding: 16px 18px;
+      border-radius: 14px;
+      background: #eff6ff;
+      margin-top: 14px;
+    }
+
+    .result.ok {
+      border-left-color: var(--ok);
+      background: #ecfdf5;
+    }
+
+    .result.warn {
+      border-left-color: var(--warn);
+      background: #fffbeb;
+    }
+
+    .result.danger {
+      border-left-color: var(--danger);
+      background: #fef2f2;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin: 4px 7px 0 0;
+      background: #e0f2fe;
+      color: #0c4a6e;
+      border: 1px solid #bae6fd;
+    }
+
+    .muted { color: var(--muted); }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .three-col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .small {
+      font-size: 0.88rem;
+    }
+
+    ul { padding-left: 20px; }
+
+    .footer-note {
+      font-size: 0.87rem;
+      color: var(--muted);
+    }
+
+    .mini-note {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: #475569;
+    }
+
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .score-box {
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, #ffffff, #f1f6ff);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .score-box strong {
+      display: block;
+      font-size: 1.8rem;
+      margin-top: 6px;
+      color: var(--accent-dark);
+    }
+
+    .report-section {
+      margin-top: 16px;
+      padding-top: 8px;
+      border-top: 1px dashed #d4deea;
+    }
+
+    .decision-banner {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .decision-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .decision-card .tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #dbeafe;
+      color: #1e40af;
+      padding: 4px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    @media (max-width: 860px) {
+      .two-col, .three-col { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Patient Prescreening & Fitness Evaluation App</h1>
+    <p>
+      A polished, classroom-ready clinical decision-support app for exercise prescreening, medical clearance,
+      risk stratification, special population review, exercise testing limitations, and test selection across
+      cardiorespiratory fitness, muscular fitness, balance, and flexibility.
+    </p>
+    <div class="hero-badges">
+      <span class="hero-badge">Medical Clearance Logic</span>
+      <span class="hero-badge">CVD Risk Factor Summary</span>
+      <span class="hero-badge">Special Population Flags</span>
+      <span class="hero-badge">Disease Severity Benchmarks</span>
+      <span class="hero-badge">Automated Test Recommendations</span>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="card">
+      <h2>How to Use This App</h2>
+      <p class="section-lead">
+        This tool guides the user through a realistic pre-exercise screening process, then creates a clear evaluation summary
+        for a patient prescreening and fitness assessment plan.
+      </p>
+      <div class="decision-banner">
+        <div class="decision-card">
+          <span class="tag">Step 1</span>
+          <div><strong>Enter the patient profile</strong></div>
+          <div class="small muted">Demographics, goal, exercise background, and health history.</div>
+        </div>
+        <div class="decision-card">
+          <span class="tag">Step 2</span>
+          <div><strong>Complete screening inputs</strong></div>
+          <div class="small muted">Exercise participation, known disease, symptoms, risk factors, and limitations.</div>
+        </div>
+        <div class="decision-card">
+          <span class="tag">Step 3</span>
+          <div><strong>Generate the clinical summary</strong></div>
+          <div class="small muted">Receive clearance guidance, flagged concerns, and recommended test options.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <section class="card">
+        <h2>1) Patient Profile</h2>
+        <p class="section-lead">Start with the patient’s basic characteristics, exercise goals, recent physical activity patterns, and important medical background.</p>
+        <div class="two-col">
+          <div>
+            <label for="name">Patient Name</label>
+            <input id="name" type="text" placeholder="Enter patient name" />
+          </div>
+          <div>
+            <label for="age">Age</label>
+            <input id="age" type="number" min="0" placeholder="Enter age" />
+          </div>
+          <div>
+            <label for="sex">Sex</label>
+            <select id="sex">
+              <option value="">Select</option>
+              <option>Male</option>
+              <option>Female</option>
+              <option>Other / Prefer not to say</option>
+            </select>
+          </div>
+          <div>
+            <label for="goal">Primary Goal</label>
+            <select id="goal">
+              <option value="">Select</option>
+              <option>General health</option>
+              <option>Weight management</option>
+              <option>Cardiorespiratory fitness</option>
+              <option>Strength / muscular endurance</option>
+              <option>Balance / fall prevention</option>
+              <option>Sports performance</option>
+              <option>Rehabilitation / return to activity</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="activityHistory">Physical Activity History</label>
+        <textarea id="activityHistory" placeholder="Type weekly frequency, intensity, time, type, years active, and whether activity is structured."></textarea>
+
+        <label for="healthHistory">Pertinent Health History</label>
+        <textarea id="healthHistory" placeholder="List diagnoses, surgeries, medications, symptoms, orthopedic issues, glucose status, pulmonary history, etc."></textarea>
+      </section>
+
+      <section class="card">
+        <h2>2) Pre-Exercise Medical Clearance</h2>
+        <p class="section-lead">Use the three screening inputs below to determine whether exercise testing or participation should proceed, be modified, or require medical clearance first.</p>
+        <h3>ACSM-style 3-input decision factors</h3>
+
+        <label>Current regular exercise participation?</label>
+        <div class="inline-options">
+          <label><input type="radio" name="exerciseStatus" value="yes" /> Yes (planned, structured exercise ≥30 min at moderate intensity, ≥3 days/week, for ≥3 months)</label>
+          <label><input type="radio" name="exerciseStatus" value="no" /> No</label>
+        </div>
+
+        <label>Known cardiovascular, metabolic, or renal disease?</label>
+        <div class="inline-options">
+          <label><input type="radio" name="knownDisease" value="yes" /> Yes</label>
+          <label><input type="radio" name="knownDisease" value="no" /> No</label>
+        </div>
+
+        <label>Signs or symptoms suggestive of cardiovascular, metabolic, or renal disease?</label>
+        <div class="inline-options">
+          <label><input type="radio" name="symptoms" value="yes" /> Yes</label>
+          <label><input type="radio" name="symptoms" value="no" /> No</label>
+        </div>
+
+        <label for="desiredIntensity">Desired Exercise Intensity</label>
+        <select id="desiredIntensity">
+          <option value="">Select</option>
+          <option>Light</option>
+          <option>Moderate</option>
+          <option>Vigorous</option>
+        </select>
+
+        <div class="checklist">
+          <h3>Common concerning signs/symptoms checklist</h3>
+          <label><input type="checkbox" class="symptom-item" value="Chest pain / angina" /> Chest pain or angina</label>
+          <label><input type="checkbox" class="symptom-item" value="Shortness of breath at rest or mild exertion" /> Shortness of breath at rest or with mild exertion</label>
+          <label><input type="checkbox" class="symptom-item" value="Dizziness / syncope" /> Dizziness or syncope</label>
+          <label><input type="checkbox" class="symptom-item" value="Orthopnea / paroxysmal nocturnal dyspnea" /> Orthopnea or paroxysmal nocturnal dyspnea</label>
+          <label><input type="checkbox" class="symptom-item" value="Palpitations / tachycardia" /> Palpitations or tachycardia</label>
+          <label><input type="checkbox" class="symptom-item" value="Intermittent claudication" /> Intermittent claudication</label>
+          <label><input type="checkbox" class="symptom-item" value="Known heart murmur" /> Known heart murmur</label>
+          <label><input type="checkbox" class="symptom-item" value="Unusual fatigue with usual activities" /> Unusual fatigue with usual activities</label>
+        </div>
+      </section>
+    </div>
+
+    <div class="grid">
+      <section class="card">
+        <h2>3) CVD Risk Factors</h2>
+        <p class="section-lead">Identify traditional coronary artery disease risk factors that can inform overall exercise risk awareness and clinical discussion.</p>
+        <p class="small muted">Check all present. The app will total positive risk factors and note whether HDL is a negative risk factor.</p>
+
+        <div class="checklist">
+          <label><input type="checkbox" class="risk" value="Age" /> Age risk factor present (male ≥45, female ≥55)</label>
+          <label><input type="checkbox" class="risk" value="Family history" /> Family history of premature CVD</label>
+          <label><input type="checkbox" class="risk" value="Cigarette smoking" /> Cigarette smoking or quit within past 6 months</label>
+          <label><input type="checkbox" class="risk" value="Sedentary lifestyle" /> Sedentary lifestyle / insufficient regular exercise</label>
+          <label><input type="checkbox" class="risk" value="Obesity" /> Obesity / central adiposity</label>
+          <label><input type="checkbox" class="risk" value="Hypertension" /> Hypertension or on antihypertensive medication</label>
+          <label><input type="checkbox" class="risk" value="Dyslipidemia" /> Dyslipidemia</label>
+          <label><input type="checkbox" class="risk" value="Prediabetes" /> Prediabetes / impaired fasting glucose</label>
+          <label><input type="checkbox" id="hdlNegative" value="Negative HDL" /> HDL ≥60 mg/dL (subtract one risk factor)</label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>4) Special Populations / Special Considerations</h2>
+        <p class="section-lead">Flag clinical populations that often require additional monitoring, modified testing procedures, or more conservative interpretation.</p>
+        <div class="checklist">
+          <label><input type="checkbox" class="special" value="Older adult" /> Older adult / frailty concern</label>
+          <label><input type="checkbox" class="special" value="Pregnancy / postpartum" /> Pregnancy / postpartum</label>
+          <label><input type="checkbox" class="special" value="Hypertension" /> Hypertension</label>
+          <label><input type="checkbox" class="special" value="Diabetes" /> Diabetes</label>
+          <label><input type="checkbox" class="special" value="Obesity" /> Obesity</label>
+          <label><input type="checkbox" class="special" value="Pulmonary disease" /> Pulmonary disease</label>
+          <label><input type="checkbox" class="special" value="Heart failure" /> Heart failure</label>
+          <label><input type="checkbox" class="special" value="Peripheral artery disease" /> Peripheral artery disease</label>
+          <label><input type="checkbox" class="special" value="Neurologic condition" /> Neurologic condition</label>
+          <label><input type="checkbox" class="special" value="Orthopedic limitation" /> Orthopedic limitation</label>
+          <label><input type="checkbox" class="special" value="Cancer survivor" /> Cancer survivor</label>
+        </div>
+      </section>
+    </div>
+
+    <div class="grid">
+      <section class="card">
+        <h2>5) Disease Severity Benchmarks</h2>
+        <p class="section-lead">Enter benchmark values when relevant so the report can better describe clinical severity and likely exercise-testing implications.</p>
+        <label for="ef">Left Ventricular Ejection Fraction (EF %)</label>
+        <input id="ef" type="number" min="0" max="100" placeholder="Example: 35" />
+        <p class="small muted">Heart failure references commonly classify HFrEF ≤40%, HFmrEF 41–49%, HFpEF ≥50%.</p>
+
+        <label for="gold">COPD GOLD Grade</label>
+        <select id="gold">
+          <option value="">Select</option>
+          <option value="1">GOLD 1 (mild)</option>
+          <option value="2">GOLD 2 (moderate)</option>
+          <option value="3">GOLD 3 (severe)</option>
+          <option value="4">GOLD 4 (very severe)</option>
+        </select>
+        <p class="small muted">COPD airflow limitation grading commonly uses post-bronchodilator FEV1 % predicted: GOLD 1 ≥80%, 2 = 50–79%, 3 = 30–49%, 4 &lt;30%.</p>
+
+        <label for="mets">Estimated Functional Capacity (METs, if known)</label>
+        <input id="mets" type="number" min="0" step="0.1" placeholder="Example: 7.5" />
+      </section>
+
+      <section class="card">
+        <h2>6) Exercise Testing Limitations</h2>
+        <p class="section-lead">Mark barriers that could affect test safety, validity, or selection. The app uses these to recommend more appropriate alternatives.</p>
+        <div class="checklist">
+          <label><input type="checkbox" class="limit" value="Fall risk" /> Fall risk</label>
+          <label><input type="checkbox" class="limit" value="Unable to treadmill walk safely" /> Unable to treadmill walk safely</label>
+          <label><input type="checkbox" class="limit" value="Upper-body limitation" /> Upper-body limitation</label>
+          <label><input type="checkbox" class="limit" value="Lower-body limitation" /> Lower-body limitation</label>
+          <label><input type="checkbox" class="limit" value="Wheelchair user / non-ambulatory" /> Wheelchair user / non-ambulatory</label>
+          <label><input type="checkbox" class="limit" value="Severe deconditioning" /> Severe deconditioning</label>
+          <label><input type="checkbox" class="limit" value="Beta-blocker / HR response altered" /> Beta-blocker or altered HR response</label>
+          <label><input type="checkbox" class="limit" value="Balance impairment" /> Balance impairment</label>
+          <label><input type="checkbox" class="limit" value="Oxygen desaturation concern" /> Oxygen desaturation concern</label>
+          <label><input type="checkbox" class="limit" value="Pain-limited effort" /> Pain-limited effort</label>
+          <label><input type="checkbox" class="limit" value="Cognitive / communication concern" /> Cognitive or communication concern</label>
+        </div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>7) Available Fitness Test Variations</h2>
+      <p class="section-lead">Choose tests manually if your group wants a specific protocol, or leave them as options and let the app generate safer recommendations based on the patient profile.</p>
+      <div class="grid">
+        <div>
+          <h3>Cardiorespiratory Fitness (CRF)</h3>
+          <div class="checklist">
+            <label><input type="radio" name="crfTest" value="Maximal GXT with ECG / physician oversight" /> Maximal graded exercise test (GXT) with ECG / physician oversight</label>
+            <label><input type="radio" name="crfTest" value="Submax treadmill test" /> Submax treadmill test</label>
+            <label><input type="radio" name="crfTest" value="Submax cycle ergometer test" /> Submax cycle ergometer test</label>
+            <label><input type="radio" name="crfTest" value="6-minute walk test" /> 6-minute walk test</label>
+            <label><input type="radio" name="crfTest" value="2-minute step test" /> 2-minute step test</label>
+            <label><input type="radio" name="crfTest" value="Rockport 1-mile walk" /> Rockport 1-mile walk</label>
+            <label><input type="radio" name="crfTest" value="Arm ergometry test" /> Arm ergometry test</label>
+          </div>
+        </div>
+        <div>
+          <h3>Muscular Fitness</h3>
+          <div class="checklist">
+            <label><input type="radio" name="strengthTest" value="1-RM testing" /> 1-RM testing</label>
+            <label><input type="radio" name="strengthTest" value="Estimated 1-RM / multiple RM" /> Estimated 1-RM / multiple RM</label>
+            <label><input type="radio" name="strengthTest" value="Handgrip dynamometry" /> Handgrip dynamometry</label>
+            <label><input type="radio" name="strengthTest" value="Chair stand test" /> Chair stand test</label>
+            <label><input type="radio" name="strengthTest" value="Push-up test" /> Push-up test</label>
+            <label><input type="radio" name="strengthTest" value="Isometric testing" /> Isometric testing</label>
+          </div>
+        </div>
+        <div>
+          <h3>Balance</h3>
+          <div class="checklist">
+            <label><input type="radio" name="balanceTest" value="Single-leg stance" /> Single-leg stance</label>
+            <label><input type="radio" name="balanceTest" value="Timed Up and Go" /> Timed Up and Go</label>
+            <label><input type="radio" name="balanceTest" value="Functional reach" /> Functional reach</label>
+            <label><input type="radio" name="balanceTest" value="Berg Balance Scale" /> Berg Balance Scale</label>
+            <label><input type="radio" name="balanceTest" value="Four-Stage Balance Test" /> Four-Stage Balance Test</label>
+          </div>
+        </div>
+        <div>
+          <h3>Flexibility</h3>
+          <div class="checklist">
+            <label><input type="radio" name="flexTest" value="Sit-and-reach" /> Sit-and-reach</label>
+            <label><input type="radio" name="flexTest" value="Back-scratch test" /> Back-scratch test</label>
+            <label><input type="radio" name="flexTest" value="Goniometry / ROM" /> Goniometry / ROM</label>
+            <label><input type="radio" name="flexTest" value="Shoulder flexibility screen" /> Shoulder flexibility screen</label>
+            <label><input type="radio" name="flexTest" value="Chair sit-and-reach" /> Chair sit-and-reach</label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="mini-note"><strong>Tip:</strong> This app is designed to be interactive and presentation-friendly. It works well as a live class demo because the final report updates based on patient characteristics, symptoms, disease status, and testing limitations.</div>
+      <div class="button-row">
+        <button class="primary" onclick="generateEvaluation()">Generate Evaluation</button>
+        <button class="secondary" onclick="window.print()">Print / Save as PDF</button>
+        <button class="secondary" onclick="resetForm()">Reset Form</button>
+      </div>
+      <div id="output"></div>
+    </section>
+
+    <section class="card footer-note">
+      <h2>Clinical Notes for Class Use</h2>
+      <ul>
+        <li>This class app is a decision-support prototype for educational use and should not replace physician judgment.</li>
+        <li>Absolute/relative contraindications, medication effects, ECG findings, glucose thresholds, and oxygen titration rules should be expanded further if your instructor expects clinical-level detail.</li>
+        <li>Your group can customize colors, add logos, add storage, or expand the report export feature for the final submission.</li>
+      </ul>
+    </section>
+  </div>
+
+  <script>
+    function getCheckedValues(selector) {
+      return Array.from(document.querySelectorAll(selector + ':checked')).map(el => el.value);
+    }
+
+    function getRadioValue(name) {
+      const checked = document.querySelector(`input[name="${name}"]:checked`);
+      return checked ? checked.value : '';
+    }
+
+    function classifyEF(ef) {
+      if (!ef && ef !== 0) return 'Not entered';
+      if (ef <= 40) return 'HFrEF range (≤40%)';
+      if (ef >= 41 && ef <= 49) return 'HFmrEF range (41–49%)';
+      if (ef >= 50) return 'HFpEF / preserved EF range (≥50%)';
+      return 'Not classified';
+    }
+
+    function classifyGOLD(gold) {
+      const map = {
+        '1': 'GOLD 1: Mild airflow limitation',
+        '2': 'GOLD 2: Moderate airflow limitation',
+        '3': 'GOLD 3: Severe airflow limitation',
+        '4': 'GOLD 4: Very severe airflow limitation'
+      };
+      return map[gold] || 'Not entered';
+    }
+
+    function generateReadinessNarrative(exerciseStatus, knownDisease, symptomCount, limits, specials) {
+      let narrative = [];
+
+      if (symptomCount > 0) {
+        narrative.push('Current symptoms raise concern for unsafe unsupervised exercise testing and suggest the need for medical review before progressing.');
+      } else if (knownDisease === 'yes') {
+        narrative.push('Known disease status suggests that testing intensity, monitoring level, and protocol selection should be matched carefully to current stability and goals.');
+      } else {
+        narrative.push('No major disease or symptom triggers were marked, so the patient may be appropriate for standard low-to-moderate risk screening workflows if other findings remain stable.');
+      }
+
+      if (exerciseStatus === 'no') {
+        narrative.push('Because the patient is not currently exercising regularly, lower-level entry testing and gradual progression are more appropriate than aggressive protocols.');
+      }
+
+      if (specials.length) {
+        narrative.push('Special population flags indicate that interpretation should go beyond basic fitness norms and account for clinical context.');
+      }
+
+      if (limits.length) {
+        narrative.push('Testing limitations suggest the need to prioritize safety, feasibility, and validity when selecting protocols.');
+      }
+
+      return narrative.join(' ');
+    }
+
+    function generateClinicalPriority(totalRisk, symptomCount, specials, limits, ef, gold) {
+      const priorities = [];
+
+      if (symptomCount > 0) priorities.push('Investigate symptoms before higher-intensity exercise or maximal testing.');
+      if (totalRisk >= 3) priorities.push('Multiple CVD risk factors are present, so risk discussion and conservative exercise prescription are warranted.');
+      if (!Number.isNaN(ef) && ef > 0 && ef <= 40) priorities.push('Reduced ejection fraction suggests a heart failure profile that may require close exercise monitoring.');
+      if (gold === '3' || gold === '4') priorities.push('Advanced COPD severity suggests lower-level protocols, dyspnea tracking, and oxygen monitoring when indicated.');
+      if (specials.includes('Older adult') || limits.includes('Fall risk')) priorities.push('Falls prevention and functional safety should be prioritized during movement testing.');
+      if (limits.includes('Beta-blocker / HR response altered')) priorities.push('Use RPE, symptoms, workload, and BP response instead of relying only on heart rate.');
+      if (limits.includes('Oxygen desaturation concern')) priorities.push('Consider pulse oximetry and stop-test criteria related to desaturation and dyspnea.');
+
+      return priorities.length ? priorities : ['No major high-priority clinical alerts were automatically generated from the selected inputs.'];
+    }
+
+    function determineClearance(exerciseStatus, knownDisease, symptoms, intensity) {
+      if (symptoms === 'yes') {
+        return {
+          label: 'Medical clearance recommended before exercise testing and exercise participation',
+          type: 'danger'
+        };
+      }
+
+      if (exerciseStatus === 'no' && knownDisease === 'yes') {
+        return {
+          label: 'Medical clearance recommended before starting exercise',
+          type: 'warn'
+        };
+      }
+
+      if (exerciseStatus === 'yes' && knownDisease === 'yes') {
+        if (intensity === 'Vigorous') {
+          return {
+            label: 'Medical clearance recommended before progressing to vigorous exercise',
+            type: 'warn'
+          };
+        }
+        return {
+          label: 'May continue moderate exercise if asymptomatic; monitor closely',
+          type: 'ok'
+        };
+      }
+
+      if (exerciseStatus === 'no' && knownDisease === 'no' && symptoms === 'no') {
+        return {
+          label: 'Medical clearance generally not necessary for light-to-moderate exercise',
+          type: 'ok'
+        };
+      }
+
+      return {
+        label: 'Use professional judgment and confirm readiness before testing',
+        type: 'warn'
+      };
+    }
+
+    function recommendTests(limits, specials, clearanceType, desiredCRF, desiredStrength, desiredBalance, desiredFlex) {
+      let crf = desiredCRF || 'No manual CRF test selected';
+      let strength = desiredStrength || 'No manual muscular fitness test selected';
+      let balance = desiredBalance || 'No manual balance test selected';
+      let flex = desiredFlex || 'No manual flexibility test selected';
+
+      const limitSet = new Set(limits);
+      const specialSet = new Set(specials);
+
+      if (clearanceType === 'danger') {
+        crf = 'Delay maximal testing; consider medical clearance first, then use clinically supervised submax or field testing.';
+      } else if (limitSet.has('Unable to treadmill walk safely') || limitSet.has('Lower-body limitation')) {
+        crf = 'Prefer cycle ergometer, arm ergometry, or 6-minute walk test if safe.';
+      } else if (limitSet.has('Wheelchair user / non-ambulatory')) {
+        crf = 'Prefer arm ergometry or wheelchair propulsion-based CRF assessment.';
+      } else if (limitSet.has('Severe deconditioning') || specialSet.has('Pulmonary disease') || specialSet.has('Heart failure')) {
+        crf = 'Prefer 6-minute walk test or low-level submax protocol with close monitoring.';
+      }
+
+      if (limitSet.has('Pain-limited effort') || limitSet.has('Orthopedic limitation')) {
+        strength = 'Prefer handgrip dynamometry, isometric testing, or chair stand test.';
+      } else if (specialSet.has('Older adult') || specialSet.has('Neurologic condition')) {
+        strength = 'Prefer chair stand test, handgrip dynamometry, or estimated submax strength testing.';
+      }
+
+      if (limitSet.has('Balance impairment') || limitSet.has('Fall risk') || specialSet.has('Older adult')) {
+        balance = 'Prefer Timed Up and Go, Four-Stage Balance Test, Functional Reach, or Berg Balance Scale.';
+      }
+
+      if (limitSet.has('Lower-body limitation')) {
+        flex = 'Prefer goniometry / ROM or upper-body flexibility assessments instead of sit-and-reach.';
+      } else if (specialSet.has('Older adult')) {
+        flex = 'Prefer chair sit-and-reach and back-scratch test.';
+      }
+
+      return { crf, strength, balance, flex };
+    }
+
+    function generateEvaluation() {
+      const name = document.getElementById('name').value.trim() || 'Unnamed patient';
+      const age = document.getElementById('age').value;
+      const sex = document.getElementById('sex').value || 'Not entered';
+      const goal = document.getElementById('goal').value || 'Not entered';
+      const activityHistory = document.getElementById('activityHistory').value.trim() || 'Not entered';
+      const healthHistory = document.getElementById('healthHistory').value.trim() || 'Not entered';
+
+      const exerciseStatus = getRadioValue('exerciseStatus');
+      const knownDisease = getRadioValue('knownDisease');
+      const symptoms = getRadioValue('symptoms');
+      const desiredIntensity = document.getElementById('desiredIntensity').value;
+
+      const symptomList = getCheckedValues('.symptom-item');
+      const riskFactors = getCheckedValues('.risk');
+      const hdlNegative = document.getElementById('hdlNegative').checked;
+      const specials = getCheckedValues('.special');
+      const limits = getCheckedValues('.limit');
+
+      const ef = Number(document.getElementById('ef').value);
+      const gold = document.getElementById('gold').value;
+      const mets = document.getElementById('mets').value || 'Not entered';
+
+      const crfChoice = getRadioValue('crfTest');
+      const strengthChoice = getRadioValue('strengthTest');
+      const balanceChoice = getRadioValue('balanceTest');
+      const flexChoice = getRadioValue('flexTest');
+
+      const inferredSymptoms = symptomList.length ? 'yes' : 'no';
+      const clearance = determineClearance(exerciseStatus, knownDisease, symptoms || inferredSymptoms, desiredIntensity);
+
+      let totalRisk = riskFactors.filter(r => r !== 'Negative HDL').length;
+      if (hdlNegative && totalRisk > 0) totalRisk -= 1;
+
+      const testRecommendations = recommendTests(limits, specials, clearance.type, crfChoice, strengthChoice, balanceChoice, flexChoice);
+      const readinessNarrative = generateReadinessNarrative(exerciseStatus, knownDisease, symptomList.length, limits, specials);
+      const clinicalPriorities = generateClinicalPriority(totalRisk, symptomList.length, specials, limits, ef, gold);
+
+      let keyFlags = [];
+      if (symptomList.length) keyFlags.push('Concerning symptoms present');
+      if (specials.length) keyFlags.push('Special population considerations present');
+      if (limits.length) keyFlags.push('Exercise testing limitations present');
+      if (totalRisk >= 3) keyFlags.push('Elevated CVD risk factor burden');
+      if (!Number.isNaN(ef) && ef > 0 && ef <= 40) keyFlags.push('Reduced ejection fraction range');
+      if (gold === '3' || gold === '4') keyFlags.push('Severe pulmonary classification entered');
+      if (!exerciseStatus || !knownDisease || !desiredIntensity) keyFlags.push('Incomplete medical clearance inputs');
+
+      const output = document.getElementById('output');
+      output.innerHTML = `
+        <div class="result ${clearance.type}">
+          <h3>Medical Clearance Decision</h3>
+          <p><strong>${clearance.label}</strong></p>
+          <p class="small muted">This summary is based on exercise participation status, known disease status, symptom screening, and desired exercise intensity.</p>
+        </div>
+
+        <div class="card" style="margin-top:16px; padding: 28px;">
+          <h2 style="font-size:1.4rem;">Patient Evaluation Snapshot</h2>
+          <div class="score-grid">
+            <div class="score-box">
+              Risk Factor Count
+              <strong>${totalRisk}</strong>
+            </div>
+            <div class="score-box">
+              Symptom Flags
+              <strong>${symptomList.length}</strong>
+            </div>
+            <div class="score-box">
+              Special Population Flags
+              <strong>${specials.length}</strong>
+            </div>
+            <div class="score-box">
+              Testing Limitations
+              <strong>${limits.length}</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Patient Summary</h2>
+          <p><strong>Patient:</strong> ${name}</p>
+          <p><strong>Age:</strong> ${age || 'Not entered'} &nbsp; | &nbsp; <strong>Sex:</strong> ${sex}</p>
+          <p><strong>Primary Goal:</strong> ${goal}</p>
+          <p><strong>Desired Exercise Intensity:</strong> ${desiredIntensity || 'Not entered'}</p>
+          <p><strong>Physical Activity History:</strong> ${activityHistory}</p>
+          <p><strong>Pertinent Health History:</strong> ${healthHistory}</p>
+
+          <div class="report-section">
+            <h3>Readiness Narrative</h3>
+            <p>${readinessNarrative}</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Risk Factors, Symptoms, and Disease Status</h2>
+          <p><strong>Risk Factors Selected:</strong> ${riskFactors.length ? riskFactors.join(', ') : 'None selected'}</p>
+          <p><strong>Signs/Symptoms Selected:</strong> ${symptomList.length ? symptomList.join(', ') : 'None selected'}</p>
+          <p><strong>Special Populations:</strong> ${specials.length ? specials.join(', ') : 'None selected'}</p>
+          <p><strong>Testing Limitations:</strong> ${limits.length ? limits.join(', ') : 'None selected'}</p>
+          <p><strong>EF Classification:</strong> ${classifyEF(ef)}</p>
+          <p><strong>COPD Classification:</strong> ${classifyGOLD(gold)}</p>
+          <p><strong>Estimated Functional Capacity:</strong> ${mets} METs</p>
+          <div>
+            ${(keyFlags.length ? keyFlags : ['No major flags generated']).map(flag => `<span class="pill">${flag}</span>`).join('')}
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Priority Clinical Considerations</h2>
+          <ul>
+            ${clinicalPriorities.map(item => `<li>${item}</li>`).join('')}
+          </ul>
+        </div>
+
+        <div class="card">
+          <h2>Recommended Fitness Testing Plan</h2>
+          <ul>
+            <li><strong>Cardiorespiratory Fitness:</strong> ${testRecommendations.crf}</li>
+            <li><strong>Muscular Fitness:</strong> ${testRecommendations.strength}</li>
+            <li><strong>Balance:</strong> ${testRecommendations.balance}</li>
+            <li><strong>Flexibility:</strong> ${testRecommendations.flex}</li>
+          </ul>
+          <div class="mini-note">
+            <strong>Testing selection logic:</strong> recommendations prioritize symptom status, disease presence, fall risk, orthopedic limits,
+            altered heart-rate response, pulmonary concerns, and overall functional readiness rather than defaulting to the most difficult protocol.
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Suggested Monitoring and Safety Notes</h2>
+          <ul>
+            <li>Confirm contraindications, medications, resting vitals, and provider restrictions before formal testing.</li>
+            <li>Use symptom monitoring and rating of perceived exertion, especially when heart rate is unreliable.</li>
+            <li>Use seated, supported, submaximal, or functional field tests when gait safety or orthopedic tolerance is limited.</li>
+            <li>Document any abnormal signs, reasons for test modification, and whether referral or additional clearance is needed.</li>
+            <li>For pulmonary and heart failure patients, consider dyspnea, fatigue, oxygen status, and functional tolerance alongside performance values.</li>
+          </ul>
+        </div>
+      `;
+
+      output.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetForm() {
+      document.querySelectorAll('input, textarea, select').forEach(el => {
+        if (el.type === 'checkbox' || el.type === 'radio') {
+          el.checked = false;
+        } else {
+          el.value = '';
+        }
+      });
+      document.getElementById('output').innerHTML = '';
+    }
+  </script>
+</body>
+</html>
